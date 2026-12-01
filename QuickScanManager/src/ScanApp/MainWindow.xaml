@@ -51,7 +51,7 @@
                                AutomationProperties.Name="BizNext" />
                     </Border>
                     <StackPanel Margin="11,0,0,0" VerticalAlignment="Center">
-                        <TextBlock Text="BizNext PDF Manager"
+                        <TextBlock Text="QuickScan Manager"
                                    FontSize="15"
                                    FontWeight="Bold" />
                         <TextBlock Text="Tài liệu của bạn, gọn gàng một nơi"
