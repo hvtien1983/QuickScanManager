@@ -1,4 +1,4 @@
-using System.IO;
+﻿using System.IO;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Diagnostics;
@@ -55,7 +55,7 @@ public sealed class ScannerSettingsViewModel : INotifyPropertyChanged
     private ScannerConfig _config = new();
     private ScannerOption? _selectedScanner;
     private string? _selectedScannerId;
-    private string _statusMessage = "Đang tìm máy scan...";
+    private string _statusMessage = "─Éang t├¼m m├íy scan...";
     private StatusMessageType _statusMessageType = StatusMessageType.Warning;
     private string _selectedColorMode = "Color";
     private int _selectedResolutionDpi = 300;
@@ -69,7 +69,7 @@ public sealed class ScannerSettingsViewModel : INotifyPropertyChanged
     private bool _isSavingPdf;
     private bool _isImportingFiles;
     private string _pdfFileName = string.Empty;
-    private string _pdfLocation = "Thư mục mặc định";
+    private string _pdfLocation = "Th╞░ mß╗Ñc mß║╖c ─æß╗ïnh";
     private PdfPageSize _selectedPdfPageSize = PdfPageSizeOptions.All[0];
     private bool _isLoadingScanners;
     private bool _hasLoadedConfig;
@@ -143,13 +143,15 @@ public sealed class ScannerSettingsViewModel : INotifyPropertyChanged
             return availableScanner ?? new ScannerOption(
                 profile.DeviceId,
                 profile.Alias,
-                $"{profile.Alias} (không kết nối)",
+                $"{profile.Alias} (kh├┤ng kß║┐t nß╗æi)",
                 profile.Alias);
         }).ToArray();
 
     public ObservableCollection<ScanPageViewModel> ScanPages { get; } = [];
 
     public ObservableCollection<string> PdfLocations { get; } = [];
+
+    public string PdfStorageDirectory => _pdfStorageDirectory;
 
     public IReadOnlyList<PdfPageSize> PaperSizes { get; } = PdfPageSizeOptions.All;
 
@@ -168,18 +170,18 @@ public sealed class ScannerSettingsViewModel : INotifyPropertyChanged
     public bool CanChangeScanConfiguration => !IsScanning && !IsSavingPdf && !IsImportingFiles;
 
     public string BatchScanButtonText =>
-        !IsBatchScanning ? "Quét hàng loạt" : IsBatchPaused ? "Tiếp tục" : "Tạm dừng";
+        !IsBatchScanning ? "Qu├⌐t h├áng loß║ít" : IsBatchPaused ? "Tiß║┐p tß╗Ñc" : "Tß║ím dß╗½ng";
 
     public string BatchScanAvailabilityMessage =>
         IsBatchScanning
             ? IsBatchPaused
-                ? "Đã tạm dừng. Chọn Tiếp tục để quét các trang còn lại."
-                : "Tạm dừng sẽ hoàn tất trang đang quét rồi dừng."
+                ? "─É├ú tß║ím dß╗½ng. Chß╗ìn Tiß║┐p tß╗Ñc ─æß╗â qu├⌐t c├íc trang c├▓n lß║íi."
+                : "Tß║ím dß╗½ng sß║╜ ho├án tß║Ñt trang ─æang qu├⌐t rß╗ôi dß╗½ng."
             : _isCheckingAutomaticFeeder
-                ? "Đang kiểm tra khả năng nạp giấy tự động..."
+                ? "─Éang kiß╗âm tra khß║ú n─âng nß║íp giß║Ñy tß╗▒ ─æß╗Öng..."
                 : _hasAutomaticFeeder
-                    ? "Máy scan đã chọn hỗ trợ khay nạp ADF."
-                    : "Quét hàng loạt cần máy scan có khay nạp ADF.";
+                    ? "M├íy scan ─æ├ú chß╗ìn hß╗ù trß╗ú khay nß║íp ADF."
+                    : "Qu├⌐t h├áng loß║ít cß║ºn m├íy scan c├│ khay nß║íp ADF.";
 
     public RelayCommand<ScanPageViewModel> DeleteScanPageCommand { get; }
 
@@ -237,7 +239,7 @@ public sealed class ScannerSettingsViewModel : INotifyPropertyChanged
                     }
                     else
                     {
-                        failedFiles.Add($"{Path.GetFileName(sourcePath)} (định dạng không được hỗ trợ)");
+                        failedFiles.Add($"{Path.GetFileName(sourcePath)} (─æß╗ïnh dß║íng kh├┤ng ─æ╞░ß╗úc hß╗ù trß╗ú)");
                     }
                 }
                 catch (Exception exception) when (
@@ -260,13 +262,13 @@ public sealed class ScannerSettingsViewModel : INotifyPropertyChanged
             if (failedFiles.Count == 0)
             {
                 SetStatusMessage(
-                    $"Đã nạp {importedCount} trang từ file đã chọn.",
+                    $"─É├ú nß║íp {importedCount} trang tß╗½ file ─æ├ú chß╗ìn.",
                     StatusMessageType.Success);
             }
             else
             {
                 SetStatusMessage(
-                    $"Đã nạp {importedCount} trang. Không nhập được: {string.Join("; ", failedFiles)}",
+                    $"─É├ú nß║íp {importedCount} trang. Kh├┤ng nhß║¡p ─æ╞░ß╗úc: {string.Join("; ", failedFiles)}",
                     StatusMessageType.Warning);
             }
         }
@@ -283,7 +285,7 @@ public sealed class ScannerSettingsViewModel : INotifyPropertyChanged
             Conversion.GetPageCount(pdfStream, leaveOpen: true, password: null));
         if (pageCount == 0)
         {
-            throw new InvalidDataException("File PDF không có trang.");
+            throw new InvalidDataException("File PDF kh├┤ng c├│ trang.");
         }
 
         var importedCount = 0;
@@ -356,7 +358,7 @@ public sealed class ScannerSettingsViewModel : INotifyPropertyChanged
             {
                 _ = RefreshAutomaticFeederSupportAsync(value?.DeviceId);
                 SetStatusMessage(
-                    value is null ? "Chưa chọn máy scan." : $"Đã chọn {value.DisplayName}.",
+                    value is null ? "Ch╞░a chß╗ìn m├íy scan." : $"─É├ú chß╗ìn {value.DisplayName}.",
                     value is null ? StatusMessageType.Warning : StatusMessageType.Success);
             }
 
@@ -394,7 +396,7 @@ public sealed class ScannerSettingsViewModel : INotifyPropertyChanged
                     SelectedScanner.DeviceId,
                     StringComparison.OrdinalIgnoreCase));
 
-    public string ProfileButtonText => SelectedProfile is null ? "Thêm bí danh" : "Sửa bí danh";
+    public string ProfileButtonText => SelectedProfile is null ? "Th├¬m b├¡ danh" : "Sß╗¡a b├¡ danh";
 
     public string SelectedColorMode
     {
@@ -483,7 +485,7 @@ public sealed class ScannerSettingsViewModel : INotifyPropertyChanged
                 return;
             }
 
-            _pdfLocation = value ?? "Thư mục mặc định";
+            _pdfLocation = value ?? "Th╞░ mß╗Ñc mß║╖c ─æß╗ïnh";
             OnPropertyChanged();
         }
     }
@@ -649,7 +651,7 @@ public sealed class ScannerSettingsViewModel : INotifyPropertyChanged
                 DefaultPdfDirectory = _pdfStorageDirectory
             };
             settingsLoadError =
-                $"Không đọc được cài đặt ứng dụng. Đang dùng giá trị mặc định; hãy kiểm tra app-settings.json. {exception.Message}";
+                $"Kh├┤ng ─æß╗ìc ─æ╞░ß╗úc c├ái ─æß║╖t ß╗⌐ng dß╗Ñng. ─Éang d├╣ng gi├í trß╗ï mß║╖c ─æß╗ïnh; h├úy kiß╗âm tra app-settings.json. {exception.Message}";
         }
 
         await LoadScannersAsync();
@@ -668,8 +670,7 @@ public sealed class ScannerSettingsViewModel : INotifyPropertyChanged
                     scanner.DeviceId,
                     SelectedScanner?.DeviceId,
                     StringComparison.OrdinalIgnoreCase))?.DeviceId,
-        AppendTimestampToPdfName = _applicationSettings.AppendTimestampToPdfName,
-        Theme = _applicationSettings.Theme
+        AppendTimestampToPdfName = _applicationSettings.AppendTimestampToPdfName
     };
 
     public async Task SaveApplicationSettingsAsync(ApplicationSettings settings)
@@ -682,16 +683,8 @@ public sealed class ScannerSettingsViewModel : INotifyPropertyChanged
         {
             DefaultPdfDirectory = directory,
             DefaultScannerDeviceId = settings.DefaultScannerDeviceId,
-            AppendTimestampToPdfName = settings.AppendTimestampToPdfName,
-            Theme = settings.Theme
+            AppendTimestampToPdfName = settings.AppendTimestampToPdfName
         };
-        if (settings.Theme is not (
-                ThemePreference.Light or
-                ThemePreference.Dark or
-                ThemePreference.System))
-        {
-            throw new ArgumentOutOfRangeException(nameof(settings), "The selected theme is invalid.");
-        }
         if (savedSettings.DefaultScannerDeviceId is not null &&
             !ConfiguredScanners.Any(scanner =>
                 string.Equals(
@@ -722,7 +715,7 @@ public sealed class ScannerSettingsViewModel : INotifyPropertyChanged
             SelectedScanner = selectedDefaultScanner;
         }
 
-        SetStatusMessage("Đã lưu cài đặt ứng dụng.", StatusMessageType.Success);
+        SetStatusMessage("─É├ú l╞░u c├ái ─æß║╖t ß╗⌐ng dß╗Ñng.", StatusMessageType.Success);
     }
 
     public void CreatePdfLocation(string folderName)
@@ -735,7 +728,7 @@ public sealed class ScannerSettingsViewModel : INotifyPropertyChanged
             IsReservedFileName(name))
         {
             SetStatusMessage(
-                "Tên thư mục không hợp lệ.",
+                "T├¬n th╞░ mß╗Ñc kh├┤ng hß╗úp lß╗ç.",
                 StatusMessageType.Warning);
             return;
         }
@@ -746,7 +739,7 @@ public sealed class ScannerSettingsViewModel : INotifyPropertyChanged
             Directory.CreateDirectory(newDirectory);
             RefreshPdfLocations();
             PdfLocation = name;
-            SetStatusMessage($"Đã tạo thư mục “{name}” trong thư mục mặc định.", StatusMessageType.Success);
+            SetStatusMessage($"─É├ú tß║ío th╞░ mß╗Ñc ΓÇ£{name}ΓÇ¥ trong th╞░ mß╗Ñc mß║╖c ─æß╗ïnh.", StatusMessageType.Success);
         }
         catch (Exception exception) when (
             exception is IOException or
@@ -755,7 +748,7 @@ public sealed class ScannerSettingsViewModel : INotifyPropertyChanged
                 NotSupportedException or
                 System.Security.SecurityException)
         {
-            SetStatusMessage($"Không tạo được thư mục: {exception.Message}", StatusMessageType.Error);
+            SetStatusMessage($"Kh├┤ng tß║ío ─æ╞░ß╗úc th╞░ mß╗Ñc: {exception.Message}", StatusMessageType.Error);
         }
     }
 
@@ -763,11 +756,11 @@ public sealed class ScannerSettingsViewModel : INotifyPropertyChanged
     {
         var selectedLocation = PdfLocation;
         PdfLocations.Clear();
-        PdfLocations.Add("Thư mục mặc định");
+        PdfLocations.Add("Th╞░ mß╗Ñc mß║╖c ─æß╗ïnh");
 
         if (!Directory.Exists(_pdfStorageDirectory))
         {
-            PdfLocation = "Thư mục mặc định";
+            PdfLocation = "Th╞░ mß╗Ñc mß║╖c ─æß╗ïnh";
             return;
         }
 
@@ -779,7 +772,7 @@ public sealed class ScannerSettingsViewModel : INotifyPropertyChanged
         PdfLocation = PdfLocations.Any(location =>
             string.Equals(location, selectedLocation, StringComparison.Ordinal))
             ? selectedLocation
-            : "Thư mục mặc định";
+            : "Th╞░ mß╗Ñc mß║╖c ─æß╗ïnh";
     }
 
     public void MoveScanPage(ScanPageViewModel page, int targetIndex, bool insertAfter)
@@ -813,7 +806,7 @@ public sealed class ScannerSettingsViewModel : INotifyPropertyChanged
         SelectedPage = ScanPages.FirstOrDefault(item =>
             string.Equals(item.FilePath, selectedFilePath, StringComparison.Ordinal));
         SetStatusMessage(
-            $"Đã cập nhật thứ tự {ScanPages[destinationIndex].Name}.",
+            $"─É├ú cß║¡p nhß║¡t thß╗⌐ tß╗▒ {ScanPages[destinationIndex].Name}.",
             StatusMessageType.Success);
     }
 
@@ -854,10 +847,10 @@ public sealed class ScannerSettingsViewModel : INotifyPropertyChanged
             SelectedPage = transformedPage;
             SetStatusMessage(
                 angle != 0
-                    ? $"Đã xoay {page.Name}."
+                    ? $"─É├ú xoay {page.Name}."
                     : flipHorizontal
-                        ? $"Đã lật trái/phải {page.Name}."
-                        : $"Đã lật lên/xuống {page.Name}.",
+                        ? $"─É├ú lß║¡t tr├íi/phß║úi {page.Name}."
+                        : $"─É├ú lß║¡t l├¬n/xuß╗æng {page.Name}.",
                 StatusMessageType.Success);
         }
         catch (Exception exception) when (
@@ -866,7 +859,7 @@ public sealed class ScannerSettingsViewModel : INotifyPropertyChanged
                 NotSupportedException)
         {
             SetStatusMessage(
-                $"Không thể chỉnh sửa {page.Name}: {exception.Message}",
+                $"Kh├┤ng thß╗â chß╗ënh sß╗¡a {page.Name}: {exception.Message}",
                 StatusMessageType.Error);
         }
     }
@@ -940,12 +933,12 @@ public sealed class ScannerSettingsViewModel : INotifyPropertyChanged
             IsReservedFileName(fileName))
         {
             SetStatusMessage(
-                "Tên file không hợp lệ. Hãy nhập tên file, không kèm đường dẫn.",
+                "T├¬n file kh├┤ng hß╗úp lß╗ç. H├úy nhß║¡p t├¬n file, kh├┤ng k├¿m ─æ╞░ß╗¥ng dß║½n.",
                 StatusMessageType.Warning);
             return;
         }
 
-        var outputDirectory = string.Equals(PdfLocation, "Thư mục mặc định", StringComparison.Ordinal)
+        var outputDirectory = string.Equals(PdfLocation, "Th╞░ mß╗Ñc mß║╖c ─æß╗ïnh", StringComparison.Ordinal)
             ? _pdfStorageDirectory
             : Path.Combine(_pdfStorageDirectory, PdfLocation);
         Directory.CreateDirectory(outputDirectory);
@@ -968,7 +961,7 @@ public sealed class ScannerSettingsViewModel : INotifyPropertyChanged
         if (File.Exists(outputPath))
         {
             SetStatusMessage(
-                $"File “{storedFileName}.pdf” đã tồn tại. Hãy chọn tên khác để tránh ghi đè.",
+                $"File ΓÇ£{storedFileName}.pdfΓÇ¥ ─æ├ú tß╗ôn tß║íi. H├úy chß╗ìn t├¬n kh├íc ─æß╗â tr├ính ghi ─æ├¿.",
                 StatusMessageType.Warning);
             return;
         }
@@ -979,7 +972,7 @@ public sealed class ScannerSettingsViewModel : INotifyPropertyChanged
         string? createdPdfPath = null;
         try
         {
-            SetStatusMessage("Đang tạo file PDF từ các trang đã quét...", StatusMessageType.Warning);
+            SetStatusMessage("─Éang tß║ío file PDF tß╗½ c├íc trang ─æ├ú qu├⌐t...", StatusMessageType.Warning);
             var documents = (await _libraryService.LoadAsync()).ToList();
             await _pdfExportService.CreateAsync(
                 pages.Select(page => page.Preview).ToArray(),
@@ -997,7 +990,7 @@ public sealed class ScannerSettingsViewModel : INotifyPropertyChanged
             });
             await _libraryService.SaveAsync(documents);
             SetStatusMessage(
-                $"Đã lưu {storedFileName}.pdf ({pageCount} trang) và cập nhật library.json.",
+                $"─É├ú l╞░u {storedFileName}.pdf ({pageCount} trang) v├á cß║¡p nhß║¡t library.json.",
                 StatusMessageType.Success);
             PdfFileName = string.Empty;
         }
@@ -1014,8 +1007,8 @@ public sealed class ScannerSettingsViewModel : INotifyPropertyChanged
                 System.Security.SecurityException)
         {
             var message = createdPdfPath is null
-                ? $"Không tạo được file PDF: {exception.Message}"
-                : $"PDF đã tạo tại “{createdPdfPath}” nhưng không cập nhật được thư viện: {exception.Message}";
+                ? $"Kh├┤ng tß║ío ─æ╞░ß╗úc file PDF: {exception.Message}"
+                : $"PDF ─æ├ú tß║ío tß║íi ΓÇ£{createdPdfPath}ΓÇ¥ nh╞░ng kh├┤ng cß║¡p nhß║¡t ─æ╞░ß╗úc th╞░ viß╗çn: {exception.Message}";
             SetStatusMessage(message, StatusMessageType.Error);
         }
         finally
@@ -1058,7 +1051,7 @@ public sealed class ScannerSettingsViewModel : INotifyPropertyChanged
             exception is IOException or UnauthorizedAccessException)
         {
             SetStatusMessage(
-                $"Không xóa được {page.Name}: {exception.Message}",
+                $"Kh├┤ng x├│a ─æ╞░ß╗úc {page.Name}: {exception.Message}",
                 StatusMessageType.Error);
             return;
         }
@@ -1084,7 +1077,7 @@ public sealed class ScannerSettingsViewModel : INotifyPropertyChanged
 
         OnPropertyChanged(nameof(ScanPageCount));
         SavePdfCommand.RaiseCanExecuteChanged();
-        SetStatusMessage($"Đã xóa {page.Name} khỏi danh sách.", StatusMessageType.Success);
+        SetStatusMessage($"─É├ú x├│a {page.Name} khß╗Åi danh s├ích.", StatusMessageType.Success);
     }
 
     private void RefreshPageNames()
@@ -1106,7 +1099,7 @@ public sealed class ScannerSettingsViewModel : INotifyPropertyChanged
             ?? throw new InvalidOperationException("Select a scanner before scanning a page.");
 
         IsScanning = true;
-        SetStatusMessage($"Đang quét bằng {scanner.DisplayName}...", StatusMessageType.Warning);
+        SetStatusMessage($"─Éang qu├⌐t bß║▒ng {scanner.DisplayName}...", StatusMessageType.Warning);
         string? scannedImagePath = null;
         try
         {
@@ -1116,7 +1109,7 @@ public sealed class ScannerSettingsViewModel : INotifyPropertyChanged
 
             var page = AddScannedPage(scannedImagePath);
             SelectedPage = page;
-            SetStatusMessage($"Đã quét xong {page.Name}.", StatusMessageType.Success);
+            SetStatusMessage($"─É├ú qu├⌐t xong {page.Name}.", StatusMessageType.Success);
         }
         catch (Exception exception)
         {
@@ -1130,13 +1123,13 @@ public sealed class ScannerSettingsViewModel : INotifyPropertyChanged
                     cleanupException is IOException or UnauthorizedAccessException)
                 {
                     SetStatusMessage(
-                        $"Quét được ảnh nhưng không tải được bản xem trước. Không xóa được ảnh tạm tại “{scannedImagePath}”. {exception.Message} {cleanupException.Message}",
+                        $"Qu├⌐t ─æ╞░ß╗úc ß║únh nh╞░ng kh├┤ng tß║úi ─æ╞░ß╗úc bß║ún xem tr╞░ß╗¢c. Kh├┤ng x├│a ─æ╞░ß╗úc ß║únh tß║ím tß║íi ΓÇ£{scannedImagePath}ΓÇ¥. {exception.Message} {cleanupException.Message}",
                         StatusMessageType.Error);
                     return;
                 }
             }
 
-            SetStatusMessage($"Không quét được trang: {exception.Message}", StatusMessageType.Error);
+            SetStatusMessage($"Kh├┤ng qu├⌐t ─æ╞░ß╗úc trang: {exception.Message}", StatusMessageType.Error);
         }
         finally
         {
@@ -1169,14 +1162,14 @@ public sealed class ScannerSettingsViewModel : INotifyPropertyChanged
             {
                 _batchContinueSignal.Set();
                 IsBatchPaused = false;
-                SetStatusMessage("Đang tiếp tục quét hàng loạt...", StatusMessageType.Warning);
+                SetStatusMessage("─Éang tiß║┐p tß╗Ñc qu├⌐t h├áng loß║ít...", StatusMessageType.Warning);
             }
             else
             {
                 _batchContinueSignal.Reset();
                 IsBatchPaused = true;
                 SetStatusMessage(
-                    "Sẽ tạm dừng sau khi quét xong trang hiện tại.",
+                    "Sß║╜ tß║ím dß╗½ng sau khi qu├⌐t xong trang hiß╗çn tß║íi.",
                     StatusMessageType.Warning);
             }
 
@@ -1205,7 +1198,7 @@ public sealed class ScannerSettingsViewModel : INotifyPropertyChanged
         try
         {
             SetStatusMessage(
-                $"Đang kiểm tra khay ADF của {scanner.DisplayName}...",
+                $"─Éang kiß╗âm tra khay ADF cß╗ºa {scanner.DisplayName}...",
                 StatusMessageType.Warning);
             var supportsFeeder =
                 await _scannerService.SupportsAutomaticDocumentFeederAsync(scanner.DeviceId);
@@ -1215,7 +1208,7 @@ public sealed class ScannerSettingsViewModel : INotifyPropertyChanged
                 OnPropertyChanged(nameof(CanBatchScan));
                 BatchScanCommand.RaiseCanExecuteChanged();
                 SetStatusMessage(
-                    "Máy scan hiện tại không hỗ trợ khay nạp tài liệu tự động (ADF).",
+                    "M├íy scan hiß╗çn tß║íi kh├┤ng hß╗ù trß╗ú khay nß║íp t├ái liß╗çu tß╗▒ ─æß╗Öng (ADF).",
                     StatusMessageType.Warning);
                 return;
             }
@@ -1224,7 +1217,7 @@ public sealed class ScannerSettingsViewModel : INotifyPropertyChanged
             OnPropertyChanged(nameof(CanBatchScan));
             BatchScanCommand.RaiseCanExecuteChanged();
             SetStatusMessage(
-                $"Đang quét hàng loạt bằng {scanner.DisplayName}...",
+                $"─Éang qu├⌐t h├áng loß║ít bß║▒ng {scanner.DisplayName}...",
                 StatusMessageType.Warning);
 
             var pageCount = await _scannerService.ScanBatchToImagesAsync(
@@ -1236,22 +1229,22 @@ public sealed class ScannerSettingsViewModel : INotifyPropertyChanged
                     var page = AddScannedPage(imagePath);
                     scannedCount++;
                     SetStatusMessage(
-                        $"Đã quét và nạp {page.Name} vào danh sách ({scannedCount} trang).",
+                        $"─É├ú qu├⌐t v├á nß║íp {page.Name} v├áo danh s├ích ({scannedCount} trang).",
                         StatusMessageType.Success);
                 }));
 
             SetStatusMessage(
                 pageCount == 0
-                    ? "Khay ADF không có giấy để quét."
-                    : $"Đã quét xong {pageCount} trang từ khay ADF.",
+                    ? "Khay ADF kh├┤ng c├│ giß║Ñy ─æß╗â qu├⌐t."
+                    : $"─É├ú qu├⌐t xong {pageCount} trang tß╗½ khay ADF.",
                 pageCount == 0 ? StatusMessageType.Warning : StatusMessageType.Success);
         }
         catch (Exception exception)
         {
             SetStatusMessage(
                 scannedCount == 0
-                    ? $"Không quét được hàng loạt: {exception.Message}"
-                    : $"Đã nạp {scannedCount} trang trước khi xảy ra lỗi: {exception.Message}",
+                    ? $"Kh├┤ng qu├⌐t ─æ╞░ß╗úc h├áng loß║ít: {exception.Message}"
+                    : $"─É├ú nß║íp {scannedCount} trang tr╞░ß╗¢c khi xß║úy ra lß╗ùi: {exception.Message}",
                 StatusMessageType.Error);
         }
         finally
@@ -1295,7 +1288,7 @@ public sealed class ScannerSettingsViewModel : INotifyPropertyChanged
                     StringComparison.OrdinalIgnoreCase))
             {
                 SetStatusMessage(
-                    $"Không kiểm tra được khả năng nạp giấy ADF của máy scan: {exception.Message}",
+                    $"Kh├┤ng kiß╗âm tra ─æ╞░ß╗úc khß║ú n─âng nß║íp giß║Ñy ADF cß╗ºa m├íy scan: {exception.Message}",
                     StatusMessageType.Error);
             }
         }
@@ -1361,7 +1354,7 @@ public sealed class ScannerSettingsViewModel : INotifyPropertyChanged
         });
         RebuildScannerOptions(SelectedScanner.DeviceId);
         OnPropertyChanged(nameof(ConfiguredScanners));
-        SetStatusMessage($"Đã lưu bí danh “{savedProfile.Alias}”.", StatusMessageType.Success);
+        SetStatusMessage($"─É├ú l╞░u b├¡ danh ΓÇ£{savedProfile.Alias}ΓÇ¥.", StatusMessageType.Success);
     }
 
     public async Task DeleteSelectedProfileAsync()
@@ -1381,7 +1374,7 @@ public sealed class ScannerSettingsViewModel : INotifyPropertyChanged
         RebuildScannerOptions(SelectedScanner?.DeviceId);
         OnPropertyChanged(nameof(ConfiguredScanners));
         SetStatusMessage(
-            "Đã xóa bí danh. Thiết bị vẫn được cài trong Windows.",
+            "─É├ú x├│a b├¡ danh. Thiß║┐t bß╗ï vß║½n ─æ╞░ß╗úc c├ái trong Windows.",
             StatusMessageType.Success);
     }
 
@@ -1405,7 +1398,7 @@ public sealed class ScannerSettingsViewModel : INotifyPropertyChanged
                     _configCanBeSaved = false;
                     _hasLoadedConfig = true;
                     SetStatusMessage(
-                        $"Không đọc được cấu hình máy scan. Danh sách vẫn được tải; cấu hình không được ghi đè. {exception.Message}",
+                        $"Kh├┤ng ─æß╗ìc ─æ╞░ß╗úc cß║Ñu h├¼nh m├íy scan. Danh s├ích vß║½n ─æ╞░ß╗úc tß║úi; cß║Ñu h├¼nh kh├┤ng ─æ╞░ß╗úc ghi ─æ├¿. {exception.Message}",
                         StatusMessageType.Error);
                 }
             }
@@ -1425,22 +1418,22 @@ public sealed class ScannerSettingsViewModel : INotifyPropertyChanged
             if (devices.Count == 0)
             {
                 SetStatusMessage(
-                    "Không tìm thấy máy scan WIA. Kết nối thiết bị hoặc cài driver, sau đó đóng và mở lại ứng dụng.",
+                    "Kh├┤ng t├¼m thß║Ñy m├íy scan WIA. Kß║┐t nß╗æi thiß║┐t bß╗ï hoß║╖c c├ái driver, sau ─æ├│ ─æ├│ng v├á mß╗ƒ lß║íi ß╗⌐ng dß╗Ñng.",
                     StatusMessageType.Warning);
             }
             else if (!string.IsNullOrWhiteSpace(requestedDeviceId) && SelectedScanner is null)
             {
                 SetStatusMessage(
-                    "Máy scan đã dùng gần nhất không còn kết nối. Hãy chọn thiết bị khác.",
+                    "M├íy scan ─æ├ú d├╣ng gß║ºn nhß║Ñt kh├┤ng c├▓n kß║┐t nß╗æi. H├úy chß╗ìn thiß║┐t bß╗ï kh├íc.",
                     StatusMessageType.Warning);
             }
             else if (!string.IsNullOrWhiteSpace(defaultScannerId) && !defaultScannerAvailable)
             {
                 SetStatusMessage(
-                    "Máy scan mặc định không khả dụng. Đã khôi phục máy scan gần nhất; kiểm tra kết nối hoặc chọn lại trong Cài đặt.",
+                    "M├íy scan mß║╖c ─æß╗ïnh kh├┤ng khß║ú dß╗Ñng. ─É├ú kh├┤i phß╗Ñc m├íy scan gß║ºn nhß║Ñt; kiß╗âm tra kß║┐t nß╗æi hoß║╖c chß╗ìn lß║íi trong C├ái ─æß║╖t.",
                     StatusMessageType.Warning);
             }
-            else if (StatusMessage.StartsWith("Không đọc được cấu hình", StringComparison.Ordinal))
+            else if (StatusMessage.StartsWith("Kh├┤ng ─æß╗ìc ─æ╞░ß╗úc cß║Ñu h├¼nh", StringComparison.Ordinal))
             {
                 return;
             }
@@ -1448,8 +1441,8 @@ public sealed class ScannerSettingsViewModel : INotifyPropertyChanged
             {
                 SetStatusMessage(
                     SelectedScanner is null
-                        ? $"Tìm thấy {devices.Count} máy scan. Hãy chọn một thiết bị."
-                        : $"Đã chọn {SelectedScanner.DisplayName}.",
+                        ? $"T├¼m thß║Ñy {devices.Count} m├íy scan. H├úy chß╗ìn mß╗Öt thiß║┐t bß╗ï."
+                        : $"─É├ú chß╗ìn {SelectedScanner.DisplayName}.",
                     SelectedScanner is null ? StatusMessageType.Warning : StatusMessageType.Success);
             }
         }
@@ -1488,14 +1481,14 @@ public sealed class ScannerSettingsViewModel : INotifyPropertyChanged
                 ? device.Name
                 : $"{profile.Alias} ({device.Name})";
             var displayName = duplicateNames.Contains(device.Name)
-                ? $"{baseName} · {GetDeviceIdSuffix(device.Id)}"
+                ? $"{baseName} ┬╖ {GetDeviceIdSuffix(device.Id)}"
                 : baseName;
             return new ScannerOption(device.Id, device.Name, displayName, profile?.Alias);
         }).ToList();
         options.Add(new ScannerOption(
             AddNewScannerDeviceId,
             string.Empty,
-            "＋  Thêm máy mới",
+            "∩╝ï  Th├¬m m├íy mß╗¢i",
             null,
             IsAddNew: true));
 
@@ -1557,7 +1550,7 @@ public sealed class ScannerSettingsViewModel : INotifyPropertyChanged
         catch (Exception exception)
         {
             SetStatusMessage(
-                $"Không lưu được máy scan đã chọn: {exception.Message}",
+                $"Kh├┤ng l╞░u ─æ╞░ß╗úc m├íy scan ─æ├ú chß╗ìn: {exception.Message}",
                 StatusMessageType.Error);
         }
     }
@@ -1605,13 +1598,13 @@ public sealed class ScannerSettingsViewModel : INotifyPropertyChanged
                 UseShellExecute = true
             });
             SetStatusMessage(
-                "Cài đặt Máy in & máy quét đã mở. Sau khi thêm thiết bị, hãy mở lại ứng dụng để nạp danh sách mới.",
+                "C├ái ─æß║╖t M├íy in & m├íy qu├⌐t ─æ├ú mß╗ƒ. Sau khi th├¬m thiß║┐t bß╗ï, h├úy mß╗ƒ lß║íi ß╗⌐ng dß╗Ñng ─æß╗â nß║íp danh s├ích mß╗¢i.",
                 StatusMessageType.Success);
         }
         catch (Exception exception)
         {
             SetStatusMessage(
-                $"Không mở được cài đặt Windows. Hãy mở Settings > Bluetooth & devices > Printers & scanners. {exception.Message}",
+                $"Kh├┤ng mß╗ƒ ─æ╞░ß╗úc c├ái ─æß║╖t Windows. H├úy mß╗ƒ Settings > Bluetooth & devices > Printers & scanners. {exception.Message}",
                 StatusMessageType.Error);
         }
     }
@@ -1656,7 +1649,7 @@ public sealed class ScannerSettingsViewModel : INotifyPropertyChanged
     {
         if (exception is COMException comException)
         {
-            return $"Lỗi COM/driver máy scan: {comException.Message} (0x{comException.HResult:X8}). Kiểm tra thiết bị và driver WIA, rồi đóng và mở lại ứng dụng.";
+            return $"Lß╗ùi COM/driver m├íy scan: {comException.Message} (0x{comException.HResult:X8}). Kiß╗âm tra thiß║┐t bß╗ï v├á driver WIA, rß╗ôi ─æ├│ng v├á mß╗ƒ lß║íi ß╗⌐ng dß╗Ñng.";
         }
 
         if (exception is PlatformNotSupportedException)
@@ -1664,7 +1657,7 @@ public sealed class ScannerSettingsViewModel : INotifyPropertyChanged
             return exception.Message;
         }
 
-        return $"Không thể tải danh sách máy scan: {exception.Message}";
+        return $"Kh├┤ng thß╗â tß║úi danh s├ích m├íy scan: {exception.Message}";
     }
 
     private void OnPropertyChanged([CallerMemberName] string? propertyName = null) =>
